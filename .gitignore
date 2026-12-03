@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Rust
+/backend/target
+
+# Trang quản trị: bản build sinh từ backend/admin-web (Dockerfile tự build)
+/backend/admin
+/backend/admin-web/node_modules
+/backend/admin-web/dist
+/backend/admin-web/*.tsbuildinfo
+
+# Ảnh người dùng tải lên khi chạy ngoài Docker
+uploads/

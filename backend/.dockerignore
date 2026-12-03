@@ -1,0 +1,5 @@
+target
+.env
+admin
+admin-web/node_modules
+admin-web/tsconfig.tsbuildinfo

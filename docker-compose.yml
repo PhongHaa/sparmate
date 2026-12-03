@@ -1,0 +1,44 @@
+services:
+  db:
+    # PostGIS chính chủ chỉ có image amd64; trên Mac Apple Silicon Docker sẽ chạy giả lập (Rosetta).
+    image: postgis/postgis:16-3.4
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: damnhau
+      POSTGRES_PASSWORD: damnhau
+      POSTGRES_DB: damnhau
+    ports:
+      - "5434:5432"   # host 5434 để tránh đụng Postgres sẵn có trên máy
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U damnhau -d damnhau"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://damnhau:damnhau@db:5432/damnhau
+      JWT_SECRET: dev-only-secret-doi-truoc-khi-len-production
+      BIND_ADDR: 0.0.0.0:8080
+      RUST_LOG: info,tower_http=info
+      UPLOAD_DIR: /data/uploads
+      # Link mời quản trị viên in ra theo địa chỉ này (trang quản trị: /admin)
+      PUBLIC_URL: http://localhost:8080
+      # Gói Premium: thanh toán giả lập, không trừ tiền. Bỏ dòng này để tắt bán gói.
+      PAYMENT_MODE: sandbox
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/data/uploads
+      # Dev: `npm run build` trong backend/admin-web là có ngay, không cần build lại image
+      - ./backend/admin:/srv/admin:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:
